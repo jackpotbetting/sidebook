@@ -14,7 +14,7 @@
 <style>
 /* VOICE everyday work tool: calm, exact, a ledger you keep coming back to
    IDEA a bookkeeper's daybook: dated entries, running totals, one figure on a yellow slab
-   PICTURE the five streams as ledger rows: plan progress, earnings bar, £/hour, next step
+   PICTURE the four streams as ledger rows: plan progress, earnings bar, £/hour, next step
    COLOUR white, ink #101418, slate, one warm yellow slab #ffd84a behind the key figure
    TYPE Manrope 800 display + Manrope text
    LAYOUT title + nav, yellow figure band, stream rows full width; phone stacks rows into cards */
@@ -184,10 +184,6 @@ const STREAMS=[
   steps:['Sign up at prolific.com with your real details. New accounts sometimes wait on a list before they’re let in.','Answer every “About you” question. The more you answer, the more studies you qualify for.','Connect your PayPal account for payouts.','Turn on browser notifications for Prolific and keep a tab open while you’re at your desk.','Take your first study. Read the instructions carefully and pass the attention checks, because rejections lower your standing.','Cash out once your balance reaches the minimum.'],
   tips:['Studies fill within minutes, so being quick matters more than anything else.','Don’t use a VPN. It can get your account flagged.','If you can’t finish a study properly, return it rather than rushing.'],
   links:[['Prolific participant sign-up','https://www.prolific.com/participants']]},
- {id:'ai',ask:'e.g. How do I give the DataAnnotation assessment my best shot?',name:'AI training work',short:'AI training',what:'Rating, comparing and rewriting chatbot answers. Usually paid by the hour, with the most work for strong writers and people with specialist knowledge.',first:'1–4 weeks (after acceptance)',needs:'Careful writing, a laptop, PayPal',
-  steps:['Apply at DataAnnotation and take the starter assessment slowly. Quality is what gets graded.','Apply to Outlier too, so you have a second source of work.','Wait to be accepted. This can take days or weeks, and some applicants never hear back.','Once you’re in, complete the qualification tasks to unlock better-paid projects.','Log your hours accurately, because pay is based on the time you record.','Withdraw your earnings to PayPal.'],
-  tips:['Fake “AI training” job offers come by text and WhatsApp. Only ever apply through the official websites.','Never pay a fee to get work.','Careful, accurate work earns more than fast work.'],
-  links:[['DataAnnotation','https://www.dataannotation.tech'],['Outlier','https://outlier.ai']]},
  {id:'testing',ask:'e.g. What makes a test get a good rating?',name:'Website & app testing',short:'Testing',what:'Recording yourself as you use a website or app while saying out loud what you think. Tests usually take 10 to 20 minutes and pay better per hour than surveys.',first:'1–2 weeks',needs:'Laptop with a mic, a quiet room, PayPal',
   steps:['Sign up at UserTesting and do the practice test, which checks that you think aloud clearly.','Sign up at Userlytics as well, so you see more tests.','Check that your microphone and screen recording work.','Fill in your profile honestly, because screener questions are matched against it.','Check your dashboards often, since screener spots fill quickly.','You’re paid by PayPal once your test has been reviewed.'],
   tips:['Talk the whole time, as silence gets tests rejected.','Be honest and specific. “I can’t find the price” is more useful than “it’s fine”.'],
@@ -201,7 +197,7 @@ const STREAMS=[
   tips:['Never copy someone else’s design or use trademarked characters.','Expect slow first months, since shops tend to grow as they add more listings.'],
   links:[['Etsy: open a shop','https://www.etsy.com/sell'],['Canva','https://www.canva.com']]}
 ];
-const SRC=[['prolific','Prolific','https://app.prolific.com/studies'],['usertesting','UserTesting','https://app.usertesting.com'],['userlytics','Userlytics','https://www.userlytics.com'],['dataannotation','DataAnnotation','https://app.dataannotation.tech'],['outlier','Outlier','https://app.outlier.ai']];
+const SRC=[['prolific','Prolific','https://app.prolific.com/studies'],['usertesting','UserTesting','https://app.usertesting.com'],['userlytics','Userlytics','https://www.userlytics.com']];
 const ALERTS=['Allow browser notifications for Prolific and keep its tab open (not minimised to sleep).','Turn on email alerts in UserTesting and Userlytics, and add them as VIP senders on your phone.','Install the Prolific and UserTesting phone apps if available and allow push notifications.','When an alert comes in, tap its button above. The grid learns your patterns.'];
 const STATUS=[['todo','Not started'],['setup','Setting up'],['active','Active'],['paused','Paused']];
 const $=id=>document.getElementById(id);
@@ -245,7 +241,7 @@ function seed(){
   const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return iso(x)};
   const seen=[];let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
   for(let i=0;i<26;i++){const t=new Date();t.setDate(t.getDate()-Math.floor(rnd()*21));const h=rnd()<.6?17+Math.floor(rnd()*5):9+Math.floor(rnd()*4);t.setHours(h,Math.floor(rnd()*60),0,0);seen.push({id:nid(),src:rnd()<.7?'prolific':'usertesting',at:t.toISOString(),sample:true})}
-  return {v:1,status:{prolific:'active',ai:'setup',testing:'active',resell:'active',etsy:'todo'},done:{prolific:[0,1,2,3,4],ai:[0],testing:[0,2],resell:[0,1,2]},
+  return {v:1,status:{prolific:'active',testing:'active',resell:'active',etsy:'todo'},done:{prolific:[0,1,2,3,4],testing:[0,2],resell:[0,1,2]},
    log:[{id:nid(),date:d(4),s:'prolific',min:25,amt:3.4,note:'Two short surveys',sample:true},{id:nid(),date:d(3),s:'testing',min:20,amt:7.5,note:'Banking app test',sample:true},{id:nid(),date:d(1),s:'resell',min:40,amt:18,note:'Sold denim jacket on Vinted',sample:true},{id:nid(),date:d(0),s:'prolific',min:12,amt:1.6,note:'Reaction-time study',sample:true}],
    seen};
 }
@@ -257,7 +253,7 @@ const TABLE='sidebook_state';
 const LOCAL=location.hash==='#local'||location.protocol==='file:'||/claude|claudeusercontent/i.test(location.hostname);
 let S=seed(),sb=null,uid=null,timer=null,lastDel=null,ready=false;
 const cacheKey=()=>'sidebook-v1-'+(uid||'local');
-function norm(d){d=d&&d.v?d:seed();if(d.log)d.log=d.log.filter(e=>byId[e.s]);if(d.status)delete d.status.matched;if(d.done)delete d.done.matched;if(d.asks)delete d.asks.matched;d.status=d.status||{};d.done=d.done||{};d.log=d.log||[];d.seen=d.seen||[];d.asks=d.asks||{};return d}
+function norm(d){d=d&&d.v?d:seed();if(d.log)d.log=d.log.filter(e=>byId[e.s]);for(const k of ['status','done','asks'])if(d[k])for(const x in d[k])if(!byId[x]&&x!=='alerts')delete d[k][x];if(d.seen)d.seen=d.seen.filter(x=>SRC.some(r=>r[0]===x.src));d.status=d.status||{};d.done=d.done||{};d.log=d.log||[];d.seen=d.seen||[];d.asks=d.asks||{};return d}
 
 function store(){
   clearTimeout(timer);$('save').textContent='Saving…';

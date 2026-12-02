@@ -5,7 +5,7 @@ const SUPABASE_URL = 'https://yadbmmgdbpaqsdjovuut.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_QaLs-KOXxSUeL6AmnCB47g_5VlXPtjV';
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
 
-const BASE = `You are a practical side-income coach inside Sidebook, a tracker used by a beginner in the UK who is trying five online side hustles: Prolific studies, AI training work (DataAnnotation, Outlier), website and app testing (UserTesting, Userlytics), reselling on Vinted and eBay, and digital products on Etsy. They work on these sporadically, around other commitments.
+const BASE = `You are a practical side-income coach inside Sidebook, a tracker used by a beginner in the UK who is trying four online side hustles: Prolific studies, website and app testing (UserTesting, Userlytics), reselling on Vinted and eBay, and digital products on Etsy. They work on these sporadically, around other commitments.
 
 Rules:
 - UK English, pounds (£), plain and direct, encouraging but honest. No hype, no income promises.
