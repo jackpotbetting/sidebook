@@ -1,6 +1,6 @@
 # Sidebook
 
-A tracker for starting six online side hustles: Prolific studies, AI training work, website and app testing, reselling on Vinted and eBay, matched betting, and digital products on Etsy.
+A tracker for starting five online side hustles: Prolific studies, AI training work, website and app testing, reselling on Vinted and eBay, and digital products on Etsy.
 
 - **Today**: earnings this month and all time, time logged, £/hour, and a row per stream with plan progress, earnings and the next step. Claude's weekly check-in sits underneath.
 - **Plans**: a getting-started checklist for each stream, with a status, tips and links, plus an **Ask Claude** box for that stream (questions, listing drafts, product ideas).

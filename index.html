@@ -14,7 +14,7 @@
 <style>
 /* VOICE everyday work tool: calm, exact, a ledger you keep coming back to
    IDEA a bookkeeper's daybook: dated entries, running totals, one figure on a yellow slab
-   PICTURE the six streams as ledger rows: plan progress, earnings bar, £/hour, next step
+   PICTURE the five streams as ledger rows: plan progress, earnings bar, £/hour, next step
    COLOUR white, ink #101418, slate, one warm yellow slab #ffd84a behind the key figure
    TYPE Manrope 800 display + Manrope text
    LAYOUT title + nav, yellow figure band, stream rows full width; phone stacks rows into cards */
@@ -196,10 +196,6 @@ const STREAMS=[
   steps:['Gather 10 things you no longer use.','Photograph each one in daylight against a plain background, including any labels and flaws.','Set up a Vinted account. List each item with its brand, size and condition, and price it by checking similar sold listings.','Put bulkier items and electronics on eBay.','Post each sale before its deadline. Buying mailers in bulk keeps costs down.','When your own things run low, try charity shops for brands you’ve seen sell.'],
   tips:['Private sellers on Vinted pay no selling fee, because the buyer pays a protection fee instead.','Platforms report sellers with 30 or more sales, or about £1,700, in a year to HMRC. Selling your own used belongings is usually not taxable, but buying things to resell counts as trading.'],
   links:[['Vinted','https://www.vinted.co.uk'],['eBay','https://www.ebay.co.uk'],['HMRC: selling online','https://www.gov.uk/guidance/selling-online-and-paying-taxes']]},
- {id:'matched',ask:'e.g. Explain my first sign-up offer step by step',name:'Matched betting',short:'Matched betting',what:'Using bookmakers’ free-bet offers and placing a matching “lay” bet on an exchange, so you profit whatever the result. It’s legal in the UK and profits are tax-free.',first:'1–2 days',needs:'18+, a debit card, a starting pot of money',
-  steps:['Read a beginner guide. OddsMonkey and Outplayed both let you try your first offer free.','Open an exchange account (Betfair Exchange or Smarkets).','Do your first sign-up offer with a matched betting calculator, and check the stakes twice before you place each bet.','Record every offer here as a session.','Set deposit limits on every account as you open it.','Move on to reload offers once you’ve used up the sign-up offers.'],
-  tips:['A typo in a stake costs real money, so go slowly at first.','Lots of betting transactions on your bank statement can worry mortgage lenders, so stop a few months before you apply for a mortgage.','If gambling has ever been a problem for you, skip this one. BeGambleAware offers free support.'],
-  links:[['OddsMonkey','https://www.oddsmonkey.com'],['Outplayed','https://www.outplayed.com'],['BeGambleAware','https://www.begambleaware.org']]},
  {id:'etsy',ask:'e.g. Give me 5 printable ideas for UK teachers',name:'Digital products (Etsy)',short:'Etsy',what:'Templates, planners and printables that you make once and sell again and again. Sales are slow at first, but they keep coming without more work.',first:'1–3 months',needs:'Canva (free), patience, a small listing fee per item',
   steps:['Choose a niche you know well, such as budget planners, wedding checklists or teaching resources.','Look at the best-sellers in Etsy search and note what their reviews complain about.','Make your first product in Canva.','Open an Etsy shop. Each listing costs a small fee.','Publish 5 listings with mockup images and descriptive, keyword-rich titles.','Add a new listing each week and check your shop stats once a month.'],
   tips:['Never copy someone else’s design or use trademarked characters.','Expect slow first months, since shops tend to grow as they add more listings.'],
@@ -249,7 +245,7 @@ function seed(){
   const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return iso(x)};
   const seen=[];let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
   for(let i=0;i<26;i++){const t=new Date();t.setDate(t.getDate()-Math.floor(rnd()*21));const h=rnd()<.6?17+Math.floor(rnd()*5):9+Math.floor(rnd()*4);t.setHours(h,Math.floor(rnd()*60),0,0);seen.push({id:nid(),src:rnd()<.7?'prolific':'usertesting',at:t.toISOString(),sample:true})}
-  return {v:1,status:{prolific:'active',ai:'setup',testing:'active',resell:'active',matched:'todo',etsy:'todo'},done:{prolific:[0,1,2,3,4],ai:[0],testing:[0,2],resell:[0,1,2]},
+  return {v:1,status:{prolific:'active',ai:'setup',testing:'active',resell:'active',etsy:'todo'},done:{prolific:[0,1,2,3,4],ai:[0],testing:[0,2],resell:[0,1,2]},
    log:[{id:nid(),date:d(4),s:'prolific',min:25,amt:3.4,note:'Two short surveys',sample:true},{id:nid(),date:d(3),s:'testing',min:20,amt:7.5,note:'Banking app test',sample:true},{id:nid(),date:d(1),s:'resell',min:40,amt:18,note:'Sold denim jacket on Vinted',sample:true},{id:nid(),date:d(0),s:'prolific',min:12,amt:1.6,note:'Reaction-time study',sample:true}],
    seen};
 }
@@ -261,7 +257,7 @@ const TABLE='sidebook_state';
 const LOCAL=location.hash==='#local'||location.protocol==='file:'||/claude|claudeusercontent/i.test(location.hostname);
 let S=seed(),sb=null,uid=null,timer=null,lastDel=null,ready=false;
 const cacheKey=()=>'sidebook-v1-'+(uid||'local');
-function norm(d){d=d&&d.v?d:seed();d.status=d.status||{};d.done=d.done||{};d.log=d.log||[];d.seen=d.seen||[];d.asks=d.asks||{};return d}
+function norm(d){d=d&&d.v?d:seed();if(d.log)d.log=d.log.filter(e=>byId[e.s]);if(d.status)delete d.status.matched;if(d.done)delete d.done.matched;if(d.asks)delete d.asks.matched;d.status=d.status||{};d.done=d.done||{};d.log=d.log||[];d.seen=d.seen||[];d.asks=d.asks||{};return d}
 
 function store(){
   clearTimeout(timer);$('save').textContent='Saving…';
@@ -289,7 +285,7 @@ function renderToday(){
   let tA=0,tM=0,mA=0;for(const k in all){tA+=all[k].amt;tM+=all[k].min;mA+=mo[k].amt}
   $('kMonth').textContent=gbp(mA);
   const active=STREAMS.filter(s=>S.status[s.id]==='active').length;
-  $('kFigs').innerHTML=[[gbp(tA),'Earned all time'],[(tM/60).toFixed(1)+' h','Time logged'],[tM?gbp(tA/(tM/60)):'–','Average per hour'],[active+' of 6','Streams active']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('kFigs').innerHTML=[[gbp(tA),'Earned all time'],[(tM/60).toFixed(1)+' h','Time logged'],[tM?gbp(tA/(tM/60)):'–','Average per hour'],[active+' of '+STREAMS.length,'Streams active']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   const sm=S.log.some(e=>e.sample)||S.seen.some(e=>e.sample);
   $('sampleBanner').innerHTML=sm?`<div class="banner"><span>The entries marked “example” are made-up sample data, so you can see how Sidebook works.</span><button class="small ghost" id="clr" type="button">Clear examples</button></div>`:'';
   if(sm)$('clr').onclick=()=>{S.log=S.log.filter(e=>!e.sample);S.seen=S.seen.filter(e=>!e.sample);toast('Examples cleared');commit()};
