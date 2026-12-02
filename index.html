@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sidebook</title>
+<meta name="theme-color" content="#ffd84a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE everyday work tool: calm, exact, a ledger you keep coming back to
+   IDEA a bookkeeper's daybook: dated entries, running totals, one figure on a yellow slab
+   PICTURE the six streams as ledger rows: plan progress, earnings bar, £/hour, next step
+   COLOUR white, ink #101418, slate, one warm yellow slab #ffd84a behind the key figure
+   TYPE Manrope 800 display + Manrope text
+   LAYOUT title + nav, yellow figure band, stream rows full width; phone stacks rows into cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa5af);--line:light-dark(#e3e7eb,#2a3138);--soft:light-dark(#f4f6f8,#181e24);--y:#ffd84a;--yi:#101418;--bar:light-dark(#101418,#eef1f4);--ok:light-dark(#1f7a4d,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--line);padding-block:16px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.01em;margin:0 0 12px;font-weight:800}
+h3{font-size:17px;margin:0 0 6px;font-weight:700}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.save{font-size:13px;color:var(--mute);width:100%}
+.slab{background:var(--y);color:var(--yi)}
+.slab .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:24px;align-items:end}
+.big{font-size:clamp(52px,9vw,88px);font-weight:800;line-height:1;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:16px}
+.figs b{display:block;font-size:26px;font-weight:800;white-space:nowrap}
+.figs span,.lbl{font-size:13px}
+.rows{display:grid;gap:0;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr) 6em minmax(0,1.6fr);gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row.head{font-size:13px;color:var(--mute);padding:8px 0}
+.row a{color:var(--ink);font-weight:700}
+.meter{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--bar)}
+.meter.y i{background:var(--y)}
+.val{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.r{text-align:right}
+.next{font-size:14px;color:var(--mute)}
+.pill{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.pill.active{background:var(--ink);color:var(--bg)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:18px}
+form.add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+form.add .full{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:13px;font-weight:600}
+input,select{font:16px Manrope,system-ui,sans-serif;padding:10px;border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+button{font:600 15px Manrope,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button.small{min-height:36px;font-size:13px;padding:0 10px}
+button:hover{filter:brightness(1.15)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
+.tabs button{flex:none}
+.tabs button[aria-pressed=false]{background:transparent;color:var(--ink);border-color:var(--line)}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:8px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+ol.steps li.done{opacity:.6}
+ol.steps li.done span{text-decoration:line-through}
+ol.steps input{width:24px;height:24px;min-height:0;margin:2px 0 0;accent-color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{color:var(--ink);font-weight:600;border:1px solid var(--line);border-radius:8px;padding:8px 12px;text-decoration:none}
+ul.tips{margin:0;padding-left:20px;display:grid;gap:6px}
+.heat{display:grid;grid-template-columns:2.4em repeat(24,minmax(0,1fr));gap:2px;font-size:13px}
+.heat i{aspect-ratio:1;border-radius:2px;background:var(--soft);display:block}
+.heat em{font-style:normal;color:var(--mute)}
+.hx{grid-column:span 6;color:var(--mute)}
+.spot{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:8px}
+.note{font-size:14px;color:var(--mute)}
+.banner{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px dashed var(--mute);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:9}
+.toast.on{display:flex}
+.toast button{background:var(--y);color:var(--yi);border:0}
+section[hidden],nav[hidden],button[hidden]{display:none}
+nav{align-items:center}
+.auth{max-width:420px;margin:0 auto;display:grid;gap:12px}
+.err{color:var(--bad);font-size:14px;min-height:1.2em}
+.ai{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:12px}
+.ai p{margin:0 0 10px}.ai ul{margin:0 0 10px;padding-left:20px}.ai :last-child{margin-bottom:0}
+.claude{margin-top:32px;border-top:2px solid var(--ink);padding-top:20px}
+.claude .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+textarea{font:16px Manrope,system-ui,sans-serif;padding:10px;border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:88px;resize:vertical}
+.qa{margin-top:16px;display:grid;gap:12px}.qa .q{font-weight:700}
+.empty{padding:20px;text-align:center;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .5s ease}}
+@media(max-width:820px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row.head{display:none}.row .nm{grid-column:1/-1}.row .next{grid-column:1/-1}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.slab .wrap{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}form.add{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Sidebook</h1>
+  <nav id="nav" hidden><a href="#today">Today</a><a href="#plans">Plans</a><a href="#log">Log</a><a href="#radar">Study radar</a><button class="small ghost" id="out" type="button" hidden>Sign out</button></nav>
+  <div class="save" id="save">Opening Sidebook…</div>
+</div></header>
+
+<section id="v-login" hidden><div class="band"><form class="panel auth" id="login">
+  <h2>Sign in</h2>
+  <label>Email<input type="email" id="em" autocomplete="username" required></label>
+  <label>Password<input type="password" id="pw" autocomplete="current-password" required></label>
+  <div class="err" id="lerr"></div>
+  <button type="submit" id="lbtn">Sign in</button>
+  <div class="note">Same login as your casebook, Daybook and Handstand Quest.</div>
+</form></div></section>
+
+<section id="v-msg" hidden><div class="band"><div class="panel auth" id="msg"></div></div></section>
+
+<section id="v-today" hidden>
+  <div class="slab band"><div class="wrap">
+    <div><div class="lbl">Earned this month</div><div class="big" id="kMonth">£0</div></div>
+    <div class="figs" id="kFigs"></div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <div id="sampleBanner"></div>
+    <div class="rows" id="rows"></div>
+    <div class="claude">
+      <div class="top"><h2 style="margin:0">Claude’s weekly check-in</h2><button type="button" id="rev">Get this week’s check-in</button></div>
+      <p class="note" style="margin:6px 0 0">Claude reads your plans, log and study sightings and tells you what to focus on next.</p>
+      <div id="review"></div>
+    </div>
+    <div class="grid2" style="margin-top:32px">
+      <div class="panel"><h2>Log a session</h2><form class="add" id="addT"></form></div>
+      <div><h2>Recent</h2><div id="recent"></div></div>
+    </div>
+  </div></div>
+</section>
+
+<section id="v-plans" hidden><div class="band"><div class="wrap">
+  <div class="tabs" id="ptabs" role="group" aria-label="Choose income stream"></div>
+  <div id="plan"></div>
+</div></div></section>
+
+<section id="v-log" hidden><div class="band"><div class="wrap">
+  <div class="grid2">
+    <div class="panel"><h2>Log a session</h2><form class="add" id="addL"></form></div>
+    <div><h2>Totals by stream</h2><div id="totals"></div></div>
+  </div>
+  <div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between">
+    <h2 style="margin:0">All entries</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+      <label>Show<select id="filt"></select></label>
+      <button class="ghost" id="csv" type="button">Copy as CSV</button>
+    </div>
+  </div>
+  <div id="table" style="margin-top:12px"></div>
+</div></div></section>
+
+<section id="v-radar" hidden><div class="band"><div class="wrap">
+  <h2>When do studies and tests turn up?</h2>
+  <p class="note" style="max-width:68ch;margin-top:0">These sites don't share a public feed of new studies, so Sidebook can't pull them in automatically. Tap a button whenever an alert arrives, and over a few weeks the grid below shows when they usually turn up, so you can be ready at those times.</p>
+  <div class="spot" id="spot"></div>
+  <div class="grid2" style="margin-top:28px">
+    <div><h3>Sightings by day and hour</h3><div class="heat" id="heat"></div><p class="note" id="best"></p></div>
+    <div class="panel"><h3>Get alerted the moment they post</h3><ol class="steps" id="alertSteps"></ol>
+      <h3 style="margin-top:16px">Check now</h3><div class="links" id="checkNow"></div></div>
+  </div>
+  <h3 style="margin-top:28px">Latest sightings</h3><div id="seenList"></div>
+</div></div></section>
+
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo" type="button">Undo</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.0/dist/umd/supabase.js"></script>
+<script>
+{
+const STREAMS=[
+ {id:'prolific',ask:'e.g. Why am I not seeing many studies?',name:'Prolific studies',short:'Prolific',what:'Paid academic surveys and experiments. Studies range from 2 to 60 minutes and pay a fixed amount, set by researchers at an hourly rate.',first:'A few days',needs:'18+, a PayPal account, a laptop',
+  steps:['Sign up at prolific.com with your real details. New accounts sometimes wait on a list before they’re let in.','Answer every “About you” question. The more you answer, the more studies you qualify for.','Connect your PayPal account for payouts.','Turn on browser notifications for Prolific and keep a tab open while you’re at your desk.','Take your first study. Read the instructions carefully and pass the attention checks, because rejections lower your standing.','Cash out once your balance reaches the minimum.'],
+  tips:['Studies fill within minutes, so being quick matters more than anything else.','Don’t use a VPN. It can get your account flagged.','If you can’t finish a study properly, return it rather than rushing.'],
+  links:[['Prolific participant sign-up','https://www.prolific.com/participants']]},
+ {id:'ai',ask:'e.g. How do I give the DataAnnotation assessment my best shot?',name:'AI training work',short:'AI training',what:'Rating, comparing and rewriting chatbot answers. Usually paid by the hour, with the most work for strong writers and people with specialist knowledge.',first:'1–4 weeks (after acceptance)',needs:'Careful writing, a laptop, PayPal',
+  steps:['Apply at DataAnnotation and take the starter assessment slowly. Quality is what gets graded.','Apply to Outlier too, so you have a second source of work.','Wait to be accepted. This can take days or weeks, and some applicants never hear back.','Once you’re in, complete the qualification tasks to unlock better-paid projects.','Log your hours accurately, because pay is based on the time you record.','Withdraw your earnings to PayPal.'],
+  tips:['Fake “AI training” job offers come by text and WhatsApp. Only ever apply through the official websites.','Never pay a fee to get work.','Careful, accurate work earns more than fast work.'],
+  links:[['DataAnnotation','https://www.dataannotation.tech'],['Outlier','https://outlier.ai']]},
+ {id:'testing',ask:'e.g. What makes a test get a good rating?',name:'Website & app testing',short:'Testing',what:'Recording yourself as you use a website or app while saying out loud what you think. Tests usually take 10 to 20 minutes and pay better per hour than surveys.',first:'1–2 weeks',needs:'Laptop with a mic, a quiet room, PayPal',
+  steps:['Sign up at UserTesting and do the practice test, which checks that you think aloud clearly.','Sign up at Userlytics as well, so you see more tests.','Check that your microphone and screen recording work.','Fill in your profile honestly, because screener questions are matched against it.','Check your dashboards often, since screener spots fill quickly.','You’re paid by PayPal once your test has been reviewed.'],
+  tips:['Talk the whole time, as silence gets tests rejected.','Be honest and specific. “I can’t find the price” is more useful than “it’s fine”.'],
+  links:[['UserTesting','https://www.usertesting.com/get-paid-to-test'],['Userlytics','https://www.userlytics.com/user-experience-research/become-a-tester/']]},
+ {id:'resell',ask:'e.g. Write a Vinted listing for a navy Zara wool coat, size M, worn twice',name:'Reselling (Vinted & eBay)',short:'Reselling',what:'Selling clothes and other things you no longer use, then moving on to charity-shop and car-boot finds once you know what sells.',first:'About a week',needs:'Phone camera, mailers, trips to the post office',
+  steps:['Gather 10 things you no longer use.','Photograph each one in daylight against a plain background, including any labels and flaws.','Set up a Vinted account. List each item with its brand, size and condition, and price it by checking similar sold listings.','Put bulkier items and electronics on eBay.','Post each sale before its deadline. Buying mailers in bulk keeps costs down.','When your own things run low, try charity shops for brands you’ve seen sell.'],
+  tips:['Private sellers on Vinted pay no selling fee, because the buyer pays a protection fee instead.','Platforms report sellers with 30 or more sales, or about £1,700, in a year to HMRC. Selling your own used belongings is usually not taxable, but buying things to resell counts as trading.'],
+  links:[['Vinted','https://www.vinted.co.uk'],['eBay','https://www.ebay.co.uk'],['HMRC: selling online','https://www.gov.uk/guidance/selling-online-and-paying-taxes']]},
+ {id:'matched',ask:'e.g. Explain my first sign-up offer step by step',name:'Matched betting',short:'Matched betting',what:'Using bookmakers’ free-bet offers and placing a matching “lay” bet on an exchange, so you profit whatever the result. It’s legal in the UK and profits are tax-free.',first:'1–2 days',needs:'18+, a debit card, a starting pot of money',
+  steps:['Read a beginner guide. OddsMonkey and Outplayed both let you try your first offer free.','Open an exchange account (Betfair Exchange or Smarkets).','Do your first sign-up offer with a matched betting calculator, and check the stakes twice before you place each bet.','Record every offer here as a session.','Set deposit limits on every account as you open it.','Move on to reload offers once you’ve used up the sign-up offers.'],
+  tips:['A typo in a stake costs real money, so go slowly at first.','Lots of betting transactions on your bank statement can worry mortgage lenders, so stop a few months before you apply for a mortgage.','If gambling has ever been a problem for you, skip this one. BeGambleAware offers free support.'],
+  links:[['OddsMonkey','https://www.oddsmonkey.com'],['Outplayed','https://www.outplayed.com'],['BeGambleAware','https://www.begambleaware.org']]},
+ {id:'etsy',ask:'e.g. Give me 5 printable ideas for UK teachers',name:'Digital products (Etsy)',short:'Etsy',what:'Templates, planners and printables that you make once and sell again and again. Sales are slow at first, but they keep coming without more work.',first:'1–3 months',needs:'Canva (free), patience, a small listing fee per item',
+  steps:['Choose a niche you know well, such as budget planners, wedding checklists or teaching resources.','Look at the best-sellers in Etsy search and note what their reviews complain about.','Make your first product in Canva.','Open an Etsy shop. Each listing costs a small fee.','Publish 5 listings with mockup images and descriptive, keyword-rich titles.','Add a new listing each week and check your shop stats once a month.'],
+  tips:['Never copy someone else’s design or use trademarked characters.','Expect slow first months, since shops tend to grow as they add more listings.'],
+  links:[['Etsy: open a shop','https://www.etsy.com/sell'],['Canva','https://www.canva.com']]}
+];
+const SRC=[['prolific','Prolific','https://app.prolific.com/studies'],['usertesting','UserTesting','https://app.usertesting.com'],['userlytics','Userlytics','https://www.userlytics.com'],['dataannotation','DataAnnotation','https://app.dataannotation.tech'],['outlier','Outlier','https://app.outlier.ai']];
+const ALERTS=['Allow browser notifications for Prolific and keep its tab open (not minimised to sleep).','Turn on email alerts in UserTesting and Userlytics, and add them as VIP senders on your phone.','Install the Prolific and UserTesting phone apps if available and allow push notifications.','When an alert comes in, tap its button above. The grid learns your patterns.'];
+const STATUS=[['todo','Not started'],['setup','Setting up'],['active','Active'],['paused','Paused']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gbp=n=>'£'+(Math.round(n*100)/100).toLocaleString('en-GB',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>iso(new Date());
+const byId=Object.fromEntries(STREAMS.map(s=>[s.id,s]));
+let seq=0;const nid=()=>Date.now().toString(36)+(seq++).toString(36);
+
+function md(t){
+  const lines=String(t||'').split(/\n/);let out='',ul=false;
+  const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  for(const l of lines){const m=l.match(/^\s*[-•*]\s+(.*)/);
+    if(m){if(!ul){out+='<ul>';ul=true}out+='<li>'+inl(m[1])+'</li>';continue}
+    if(ul){out+='</ul>';ul=false}
+    if(l.trim())out+='<p>'+inl(l.trim())+'</p>'}
+  return out+(ul?'</ul>':'')}
+function context(){
+  const all=sums(S.log.filter(e=>!e.sample)),mon=today().slice(0,7),mo=sums(S.log.filter(e=>!e.sample&&e.date.startsWith(mon)));
+  const L=['Today: '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})];
+  for(const s of STREAMS){const d=S.done[s.id]||[],t=all[s.id],nx=s.steps.findIndex((_,i)=>!d.includes(i));
+    L.push(`\n${s.name}: status ${STATUS.find(x=>x[0]===(S.status[s.id]||'todo'))[1]}; plan ${d.length}/${s.steps.length} steps done; next step: ${nx<0?'plan complete':s.steps[nx]}; earned all time £${t.amt.toFixed(2)} in ${t.min} min over ${t.n} sessions (this month £${mo[s.id].amt.toFixed(2)}).`)}
+  const rec=S.log.filter(e=>!e.sample).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40);
+  L.push('\nRecent log entries (date, stream, minutes, £, note):');
+  for(const e of rec)L.push(`${e.date}, ${byId[e.s]?.short||e.s}, ${e.min}, ${(+e.amt).toFixed(2)}, ${e.note||''}`);
+  if(!rec.length)L.push('none yet');
+  const hr=Array(24).fill(0),real=S.seen.filter(x=>!x.sample);for(const x of real)hr[new Date(x.at).getHours()]++;
+  const top=hr.map((c,h)=>[c,h]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,3);
+  L.push(`\nStudy/test sightings logged: ${real.length}${top.length?'; busiest hours '+top.map(([c,h])=>h+':00 ('+c+')').join(', '):''}.`);
+  return L.join('\n')}
+async function askClaude(payload){
+  if(LOCAL||!sb)throw new Error('Claude only works on the live site once you’re signed in.');
+  const {data}=await sb.auth.getSession();
+  let r;try{r=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(data?.session?.access_token||'')},body:JSON.stringify(payload)})}catch(e){throw new Error('Couldn’t reach Claude. Check your connection.')}
+  const d=(r.headers.get('content-type')||'').includes('json')?await r.json().catch(()=>null):null;
+  if(!d)throw new Error('Claude isn’t connected to the site yet.');
+  if(!r.ok||!d.text)throw new Error(d.message||'Claude couldn’t answer. Try again.');
+  return d.text}
+function seed(){
+  const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return iso(x)};
+  const seen=[];let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
+  for(let i=0;i<26;i++){const t=new Date();t.setDate(t.getDate()-Math.floor(rnd()*21));const h=rnd()<.6?17+Math.floor(rnd()*5):9+Math.floor(rnd()*4);t.setHours(h,Math.floor(rnd()*60),0,0);seen.push({id:nid(),src:rnd()<.7?'prolific':'usertesting',at:t.toISOString(),sample:true})}
+  return {v:1,status:{prolific:'active',ai:'setup',testing:'active',resell:'active',matched:'todo',etsy:'todo'},done:{prolific:[0,1,2,3,4],ai:[0],testing:[0,2],resell:[0,1,2]},
+   log:[{id:nid(),date:d(4),s:'prolific',min:25,amt:3.4,note:'Two short surveys',sample:true},{id:nid(),date:d(3),s:'testing',min:20,amt:7.5,note:'Banking app test',sample:true},{id:nid(),date:d(1),s:'resell',min:40,amt:18,note:'Sold denim jacket on Vinted',sample:true},{id:nid(),date:d(0),s:'prolific',min:12,amt:1.6,note:'Reaction-time study',sample:true}],
+   seen};
+}
+/* Your Supabase project (same as the casebook, Daybook and Handstand Quest). Both values are safe to publish; your login protects the data. */
+const SUPABASE_URL='https://yadbmmgdbpaqsdjovuut.supabase.co';
+const SUPABASE_KEY='sb_publishable_QaLs-KOXxSUeL6AmnCB47g_5VlXPtjV';
+const TABLE='sidebook_state';
+// Preview mode: inside the Claude preview, opened as a file, or with #local. Saves to this browser only.
+const LOCAL=location.hash==='#local'||location.protocol==='file:'||/claude|claudeusercontent/i.test(location.hostname);
+let S=seed(),sb=null,uid=null,timer=null,lastDel=null,ready=false;
+const cacheKey=()=>'sidebook-v1-'+(uid||'local');
+function norm(d){d=d&&d.v?d:seed();d.status=d.status||{};d.done=d.done||{};d.log=d.log||[];d.seen=d.seen||[];d.asks=d.asks||{};return d}
+
+function store(){
+  clearTimeout(timer);$('save').textContent='Saving…';
+  timer=setTimeout(async()=>{
+    try{localStorage.setItem(cacheKey(),JSON.stringify(S))}catch(e){}
+    if(LOCAL||!sb||!uid){$('save').textContent='Preview mode: saved in this browser only';return}
+    const {error}=await sb.from(TABLE).upsert({user_id:uid,data:S,updated_at:new Date().toISOString()});
+    $('save').textContent=error?'Not saved: '+error.message:'All changes saved';
+  },700);
+}
+function commit(){render();store()}
+
+function sums(list){const o={};for(const s of STREAMS)o[s.id]={amt:0,min:0,n:0};for(const e of list){const t=o[e.s];if(t){t.amt+=+e.amt||0;t.min+=+e.min||0;t.n++}}return o}
+function formHTML(p){return `<label>Date<input type="date" id="${p}d" required></label>
+ <label>Stream<select id="${p}s">${STREAMS.map(s=>`<option value="${s.id}">${esc(s.short)}</option>`).join('')}</select></label>
+ <label>Minutes spent<input type="number" id="${p}m" min="0" step="1" inputmode="numeric" placeholder="e.g. 20"></label>
+ <label>Earned (£)<input type="number" id="${p}a" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 3.50"></label>
+ <label class="full">Note<input id="${p}n" maxlength="120" placeholder="What did you do?"></label>
+ <button class="full" type="submit">Add to log</button>`}
+function bindForm(f,p){f.innerHTML=formHTML(p);$(p+'d').value=today();f.addEventListener('submit',e=>{e.preventDefault();const m=+$(p+'m').value||0,a=+$(p+'a').value||0;if(!m&&!a){$(p+'a').focus();return}
+  S.log.push({id:nid(),date:$(p+'d').value||today(),s:$(p+'s').value,min:m,amt:a,note:$(p+'n').value.trim()});$(p+'m').value=$(p+'a').value=$(p+'n').value='';toast('Session added');commit()})}
+
+function renderToday(){
+  const mon=today().slice(0,7),all=sums(S.log),mo=sums(S.log.filter(e=>e.date.startsWith(mon)));
+  let tA=0,tM=0,mA=0;for(const k in all){tA+=all[k].amt;tM+=all[k].min;mA+=mo[k].amt}
+  $('kMonth').textContent=gbp(mA);
+  const active=STREAMS.filter(s=>S.status[s.id]==='active').length;
+  $('kFigs').innerHTML=[[gbp(tA),'Earned all time'],[(tM/60).toFixed(1)+' h','Time logged'],[tM?gbp(tA/(tM/60)):'–','Average per hour'],[active+' of 6','Streams active']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  const sm=S.log.some(e=>e.sample)||S.seen.some(e=>e.sample);
+  $('sampleBanner').innerHTML=sm?`<div class="banner"><span>The entries marked “example” are made-up sample data, so you can see how Sidebook works.</span><button class="small ghost" id="clr" type="button">Clear examples</button></div>`:'';
+  if(sm)$('clr').onclick=()=>{S.log=S.log.filter(e=>!e.sample);S.seen=S.seen.filter(e=>!e.sample);toast('Examples cleared');commit()};
+  const max=Math.max(1,...Object.values(all).map(t=>t.amt));
+  $('rows').innerHTML=`<div class="row head"><span>Stream</span><span>Plan progress</span><span>Earned</span><span class="r">£/hour</span><span>Next step</span></div>`+STREAMS.map(s=>{
+    const d=(S.done[s.id]||[]).length,t=all[s.id],nx=s.steps.findIndex((_,i)=>!(S.done[s.id]||[]).includes(i)),st=S.status[s.id]||'todo';
+    return `<div class="row"><div class="nm"><a href="#plan-${s.id}">${esc(s.name)}</a> <span class="pill ${st==='active'?'active':''}">${STATUS.find(x=>x[0]===st)[1]}</span></div>
+    <div><div class="meter"><i style="width:${d/s.steps.length*100}%"></i></div><span class="lbl">${d} of ${s.steps.length} steps</span></div>
+    <div><div class="meter y"><i style="width:${t.amt/max*100}%"></i></div><span class="lbl val">${gbp(t.amt)} · ${t.n} session${t.n===1?'':'s'}</span></div>
+    <div class="r val">${t.min?gbp(t.amt/(t.min/60)):'–'}</div>
+    <div class="next">${nx<0?'Plan complete. Keep logging sessions.':'Step '+(nx+1)+': '+esc(s.steps[nx])}</div></div>`}).join('');
+  $('review').innerHTML=S.review?`<div class="ai">${md(S.review.text)}<p class="note">Written ${esc(new Date(S.review.at).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p></div>`:'';
+  $('rev').textContent=S.review?'Refresh check-in':'Get this week’s check-in';
+  const rec=[...S.log].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  $('recent').innerHTML=rec.length?table(rec,false):'<div class="empty">Nothing logged yet.</div>';
+}
+function table(list,del){return `<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Stream</th><th>Note</th><th class="n">Mins</th><th class="n">Earned</th>${del?'<th></th>':''}</tr></thead><tbody>${list.map(e=>`<tr><td data-l="Date">${esc(new Date(e.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</td><td data-l="Stream">${esc(byId[e.s]?.short||e.s)}</td><td data-l="Note">${esc(e.note)}${e.sample?' <span class="pill">example</span>':''}</td><td class="n" data-l="Mins">${+e.min||0}</td><td class="n" data-l="Earned">${gbp(+e.amt||0)}</td>${del?`<td data-l=""><button class="small ghost" data-del="${esc(e.id)}" type="button" aria-label="Delete entry">Delete</button></td>`:''}</tr>`).join('')}</tbody></table></div>`}
+
+let cur='prolific';
+function renderPlans(){
+  $('ptabs').innerHTML=STREAMS.map(s=>`<button type="button" aria-pressed="${s.id===cur}" data-p="${s.id}">${esc(s.short)}</button>`).join('');
+  const s=byId[cur],done=S.done[cur]||[],t=sums(S.log)[cur];
+  $('plan').innerHTML=`<div class="grid2"><div>
+    <h2>${esc(s.name)}</h2><p style="margin-top:0">${esc(s.what)}</p>
+    <div class="figs" style="margin-bottom:20px"><div><b style="font-size:18px">${esc(s.first)}</b><span>Typical time to first £</span></div><div><b style="font-size:18px">${gbp(t.amt)}</b><span>You’ve earned so far</span></div></div>
+    <label style="max-width:16em;margin-bottom:20px">Status<select id="st">${STATUS.map(([v,l])=>`<option value="${v}" ${S.status[cur]===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <h3>You’ll need</h3><p style="margin-top:0">${esc(s.needs)}</p>
+    <h3>Worth knowing</h3><ul class="tips">${s.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <h3 style="margin-top:20px">Links</h3><div class="links">${s.links.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')}</div>
+  </div><div class="panel"><h3>Getting-started plan · ${done.length} of ${s.steps.length} done</h3>
+    <div class="meter" style="margin:8px 0 14px"><i style="width:${done.length/s.steps.length*100}%"></i></div>
+    <ol class="steps">${s.steps.map((x,i)=>`<li class="${done.includes(i)?'done':''}"><input type="checkbox" id="step-${i}" data-i="${i}" ${done.includes(i)?'checked':''}><span><label for="step-${i}" style="display:inline;font-size:16px;font-weight:${done.includes(i)?400:600}">${i+1}. ${esc(x)}</label></span></li>`).join('')}</ol>
+  </div></div>
+  <div class="claude"><h2>Ask Claude about ${esc(s.short)}</h2>
+    <form id="askF" style="display:grid;gap:10px"><textarea id="askQ" maxlength="1500" placeholder="${esc(s.ask)}"></textarea><div><button type="submit" id="askB">Ask Claude</button></div></form>
+    <div class="qa">${(S.asks?.[cur]||[]).slice().reverse().map(x=>`<div class="ai"><div class="q">${esc(x.q)}</div>${md(x.a)}</div>`).join('')}</div>
+  </div>`;
+  $('askF').onsubmit=async e=>{e.preventDefault();const q=$('askQ').value.trim();if(q.length<3){$('askQ').focus();return}const b=$('askB'),sid=cur;b.disabled=true;b.textContent='Claude is thinking…';
+    try{const a=await askClaude({mode:'ask',stream:byId[sid].name,question:q,context:context()});S.asks=S.asks||{};(S.asks[sid]=S.asks[sid]||[]).push({q,a,at:new Date().toISOString()});S.asks[sid]=S.asks[sid].slice(-6);commit()}
+    catch(err){toast(err.message);b.disabled=false;b.textContent='Ask Claude'}};
+  $('st').onchange=e=>{S.status[cur]=e.target.value;commit()};
+}
+$('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){location.hash='plan-'+b.dataset.p}});
+$('plan').addEventListener('change',e=>{const i=e.target.dataset?.i;if(i==null)return;const a=new Set(S.done[cur]||[]);e.target.checked?a.add(+i):a.delete(+i);S.done[cur]=[...a].sort((x,y)=>x-y);if(a.size===1&&S.status[cur]==='todo')S.status[cur]='setup';commit()});
+
+function renderLog(){
+  const f=$('filt').value||'all';
+  const list=[...S.log].filter(e=>f==='all'||e.s===f).sort((a,b)=>b.date.localeCompare(a.date));
+  $('table').innerHTML=list.length?table(list,true):'<div class="empty">No entries yet. Add your first session above.</div>';
+  const t=sums(S.log);
+  $('totals').innerHTML=`<div class="scroll"><table><thead><tr><th>Stream</th><th class="n">Sessions</th><th class="n">Hours</th><th class="n">Earned</th><th class="n">£/h</th></tr></thead><tbody>${STREAMS.map(s=>{const x=t[s.id];return `<tr><td>${esc(s.short)}</td><td class="n">${x.n}</td><td class="n">${(x.min/60).toFixed(1)}</td><td class="n">${gbp(x.amt)}</td><td class="n">${x.min?gbp(x.amt/(x.min/60)):'–'}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+$('filt').innerHTML='<option value="all">All streams</option>'+STREAMS.map(s=>`<option value="${s.id}">${esc(s.short)}</option>`).join('');
+$('filt').onchange=renderLog;
+$('table').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=S.log.findIndex(x=>x.id===b.dataset.del);if(i<0)return;lastDel={kind:'log',item:S.log[i]};S.log.splice(i,1);toast('Entry deleted',true);commit()});
+$('csv').onclick=async()=>{const rows=[['date','stream','minutes','earned_gbp','note'],...S.log.map(e=>[e.date,byId[e.s]?.short||e.s,e.min,e.amt,e.note])];const txt=rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');try{await navigator.clipboard.writeText(txt);toast('CSV copied. Paste it into any spreadsheet.')}catch(err){toast('Copy was blocked here')}};
+
+function renderRadar(){
+  $('spot').innerHTML=SRC.map(([id,l])=>`<button type="button" data-src="${id}">${esc(l)} just posted</button>`).join('');
+  const g=Array.from({length:7},()=>Array(24).fill(0));let mx=1;
+  for(const x of S.seen){const t=new Date(x.at);const d=(t.getDay()+6)%7,h=t.getHours();mx=Math.max(mx,++g[d][h])}
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  $('heat').innerHTML=g.map((r,d)=>`<em>${days[d]}</em>`+r.map((c,h)=>`<i title="${days[d]} ${h}:00 · ${c}" style="${c?`background:color-mix(in srgb,var(--y) ${25+75*c/mx}%,var(--ink) ${c===mx?12:0}%)`:''}"></i>`).join('')).join('')+'<em></em>'+[0,6,12,18].map(h=>`<span class="hx">${h}:00</span>`).join('');
+  const hr=Array(24).fill(0);for(const x of S.seen)hr[new Date(x.at).getHours()]++;
+  const top=hr.map((c,h)=>[c,h]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,3);
+  $('best').textContent=top.length?`Busiest hours so far: ${top.map(([c,h])=>`${h}:00–${h+1}:00 (${c})`).join(', ')}. Based on ${S.seen.length} sighting${S.seen.length===1?'':'s'}.`:'No sightings yet. Tap a button above when a study or test turns up.';
+  $('alertSteps').innerHTML=ALERTS.map((a,i)=>`<li class="${(S.done.alerts||[]).includes(i)?'done':''}"><input type="checkbox" id="al-${i}" data-a="${i}" ${(S.done.alerts||[]).includes(i)?'checked':''}><span><label for="al-${i}" style="display:inline;font-size:15px;font-weight:500">${esc(a)}</label></span></li>`).join('');
+  $('checkNow').innerHTML=SRC.map(([,l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('');
+  const ls=[...S.seen].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,8);
+  $('seenList').innerHTML=ls.length?`<div class="scroll"><table><tbody>${ls.map(x=>`<tr><td>${esc(SRC.find(s=>s[0]===x.src)?.[1]||x.src)}${x.sample?' <span class="pill">example</span>':''}</td><td class="n">${esc(new Date(x.at).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</td><td class="n"><button class="small ghost" data-unsee="${esc(x.id)}" type="button">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No sightings yet.</div>';
+}
+$('spot').addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(!b)return;S.seen.push({id:nid(),src:b.dataset.src,at:new Date().toISOString()});toast('Sighting logged. Go grab it!');commit()});
+$('alertSteps').addEventListener('change',e=>{const i=e.target.dataset?.a;if(i==null)return;const a=new Set(S.done.alerts||[]);e.target.checked?a.add(+i):a.delete(+i);S.done.alerts=[...a];commit()});
+$('seenList').addEventListener('click',e=>{const b=e.target.closest('[data-unsee]');if(!b)return;const i=S.seen.findIndex(x=>x.id===b.dataset.unsee);if(i<0)return;lastDel={kind:'seen',item:S.seen[i]};S.seen.splice(i,1);toast('Sighting removed',true);commit()});
+
+let tt;function toast(m,undo){$('toastMsg').textContent=m;$('undo').style.display=undo?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),undo?6000:2500)}
+$('undo').onclick=()=>{if(!lastDel)return;(lastDel.kind==='log'?S.log:S.seen).push(lastDel.item);lastDel=null;$('toast').classList.remove('on');commit()};
+
+function route(){
+  if(!ready)return;
+  let h=location.hash.slice(1)||'today';
+  if(h.startsWith('plan-')&&byId[h.slice(5)]){cur=h.slice(5);h='plans'}
+  if(!['today','plans','log','radar'].includes(h))h='today';
+  for(const v of ['login','msg'])$('v-'+v).hidden=true;$('nav').hidden=false;
+  for(const v of ['today','plans','log','radar'])$('v-'+v).hidden=v!==h;
+  for(const a of $('nav').querySelectorAll('a')){if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  render();
+}
+function render(){if(!ready)return;const v=['today','plans','log','radar'].find(x=>!$('v-'+x).hidden)||'today';({today:renderToday,plans:renderPlans,log:renderLog,radar:renderRadar})[v]()}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+bindForm($('addT'),'t');bindForm($('addL'),'l');
+$('rev').onclick=async()=>{const b=$('rev');b.disabled=true;b.textContent='Claude is reading your log…';
+  try{const text=await askClaude({mode:'review',context:context()});S.review={text,at:new Date().toISOString()};commit()}catch(e){toast(e.message);renderToday()}b.disabled=false};
+
+function view(v){ready=false;$('nav').hidden=true;for(const x of ['today','plans','log','radar','login','msg'])$('v-'+x).hidden=x!==v}
+function message(t,body){$('msg').innerHTML='<h2></h2><p></p>';$('msg').querySelector('h2').textContent=t;$('msg').querySelector('p').textContent=body;view('msg')}
+function openApp(){ready=true;$('out').hidden=LOCAL;route()}
+$('login').addEventListener('submit',async e=>{e.preventDefault();const b=$('lbtn');b.disabled=true;b.textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  if(error){b.disabled=false;b.textContent='Sign in';$('lerr').textContent=error.message==='Invalid login credentials'?'Wrong email or password.':error.message}});
+$('out').onclick=()=>sb&&sb.auth.signOut();
+async function loadRemote(quiet){
+  const {data,error}=await sb.from(TABLE).select('data').maybeSingle();
+  if(error){if(quiet)return;
+    if(/sidebook_state|does not exist|schema cache/i.test(error.message||''))message('One setup step left','Run supabase/setup.sql once in your Supabase SQL Editor, then reload this page.');
+    else message('Can’t load your data',error.message);return}
+  if(quiet&&timer)return;
+  if(data&&data.data&&data.data.v)S=norm(data.data);
+  else{let c=null;try{c=JSON.parse(localStorage.getItem(cacheKey()))}catch(x){}S=norm(c)}
+  try{localStorage.setItem(cacheKey(),JSON.stringify(S))}catch(x){}
+  $('save').textContent='All changes saved';openApp()}
+(async()=>{
+  if(LOCAL){try{S=norm(JSON.parse(localStorage.getItem(cacheKey())))}catch(e){}$('save').textContent='Preview mode: saved in this browser only';openApp();return}
+  if(!window.supabase){message('Can’t reach your database','Check your connection and reload. If you use Brave, try turning Shields off for this site.');return}
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  let current;
+  const slow=setTimeout(()=>{if(current===undefined)message('Can’t reach your database','Check your connection and reload.')},10000);
+  sb.auth.onAuthStateChange((_ev,session)=>{
+    clearTimeout(slow);
+    const id=session&&session.user?session.user.id:null;
+    if(id===current)return;current=id;
+    if(!id){uid=null;$('save').textContent='';$('lbtn').disabled=false;$('lbtn').textContent='Sign in';view('login');return}
+    uid=id;$('save').textContent='Opening Sidebook…';
+    setTimeout(()=>loadRemote(false),0)});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&uid&&ready)loadRemote(true).then(()=>ready&&render())});
+})();
+}
+</script>
+</body>
+</html>
